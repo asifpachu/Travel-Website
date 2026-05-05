@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="shortcut icon" href="assets/img/favicon.png" type="image/png">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@2.5.0/fonts/remixicon.css" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/styles.css">
+    <title>Dashboard - Travel Website</title>
+    <style>
+        .dashboard__container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .dashboard__header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .dashboard__header h1 {
+            font-size: 2rem;
+            color: var(--title-color);
+        }
+
+        .dashboard__back {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background-color: var(--first-color);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.25rem;
+            text-decoration: none;
+            transition: 0.3s;
+        }
+
+        .dashboard__back:hover {
+            background-color: var(--first-color-alt);
+        }
+
+        .dashboard__stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat__card {
+            background-color: var(--input-color);
+            padding: 2rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            border-left: 4px solid var(--first-color);
+        }
+
+        .stat__icon {
+            font-size: 2.5rem;
+            color: var(--first-color);
+            margin-bottom: 1rem;
+        }
+
+        .stat__value {
+            font-size: 2rem;
+            font-weight: 600;
+            color: var(--title-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat__label {
+            font-size: var(--small-font-size);
+            color: var(--text-color-light);
+            text-transform: uppercase;
+        }
+
+        .dashboard__sections {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .section__card {
+            background-color: var(--input-color);
+            padding: 1.5rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .section__title {
+            font-size: var(--h3-font-size);
+            margin-bottom: 1rem;
+            color: var(--title-color);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .section__title i {
+            color: var(--first-color);
+        }
+
+        .activity__list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .activity__item {
+            padding: 1rem;
+            background-color: var(--body-color);
+            border-radius: 0.25rem;
+            border-left: 3px solid var(--first-color);
+            font-size: var(--small-font-size);
+        }
+
+        .activity__item strong {
+            color: var(--title-color);
+            display: block;
+            margin-bottom: 0.25rem;
+        }
+
+        .activity__item .time {
+            color: var(--text-color-light);
+            font-size: var(--smaller-font-size);
+        }
+
+        .empty__state {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-color-light);
+        }
+
+        .empty__state i {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            display: block;
+            color: var(--first-color);
+        }
+
+        .action__buttons {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-top: 1rem;
+        }
+
+        .btn-small {
+            padding: 0.5rem 1rem;
+            background-color: var(--first-color);
+            color: white;
+            border: none;
+            border-radius: 0.25rem;
+            cursor: pointer;
+            font-size: var(--small-font-size);
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-small:hover {
+            background-color: var(--first-color-alt);
+        }
+
+        .btn-danger {
+            background-color: #e74c3c;
+        }
+
+        .btn-danger:hover {
+            background-color: #c0392b;
+        }
+
+        .destination__distribution {
+            margin-top: 1rem;
+        }
+
+        .destination__item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid var(--scroll-bar-color);
+        }
+
+        .destination__item:last-child {
+            border-bottom: none;
+        }
+
+        .progress__bar {
+            width: 100%;
+            background-color: var(--scroll-bar-color);
+            height: 4px;
+            border-radius: 2px;
+            margin: 0.5rem 0;
+            overflow: hidden;
+        }
+
+        .progress__fill {
+            height: 100%;
+            background-color: var(--first-color);
+            transition: width 0.3s ease;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid var(--scroll-bar-color);
+        }
+
+        .tab {
+            padding: 1rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--text-color);
+            font-weight: 600;
+            border-bottom: 2px solid transparent;
+            transition: 0.3s;
+        }
+
+        .tab.active {
+            color: var(--first-color);
+            border-bottom-color: var(--first-color);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @media screen and (max-width: 768px) {
+            .dashboard__header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .dashboard__stats {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header" id="header">
+        <nav class="nav container">
+            <a href="index.html" class="nav__logo">Travel</a>
+            <div class="nav__menu" id="nav-menu">
+                <ul class="nav__list">
+                    <li class="nav__item">
+                        <a href="index.html" class="nav__link">Home</a>
+                    </li>
+                    <li class="nav__item">
+                        <a href="bookings.html" class="nav__link">My Bookings</a>
+                    </li>
+                </ul>
+                <div class="nav__dark">
+                    <span class="change-theme-name">Dark mode</span>
+                    <i class="ri-moon-line change-theme" id="theme-button"></i>
+                </div>
+                <i class="ri-close-line nav__close" id="nav-close"></i>
+            </div>
+            <div class="nav__toggle" id="nav-toggle">
+                <i class="ri-function-line"></i>
+            </div>
+        </nav>
+    </header>
+
+    <main class="main">
+        <section class="dashboard__container">
+            <div class="dashboard__header">
+                <h1>Dashboard</h1>
+                <a href="index.html" class="dashboard__back">
+                    <i class="ri-arrow-left-line"></i>
+                    Back to Home
+                </a>
+            </div>
+
+            <!-- Statistics Cards -->
+            <div class="dashboard__stats">
+                <div class="stat__card">
+                    <div class="stat__icon">
+                        <i class="ri-ticket-2-line"></i>
+                    </div>
+                    <div class="stat__value" id="totalBookings">0</div>
+                    <div class="stat__label">Total Bookings</div>
+                </div>
+
+                <div class="stat__card">
+                    <div class="stat__icon">
+                        <i class="ri-mail-line"></i>
+                    </div>
+                    <div class="stat__value" id="totalMessages">0</div>
+                    <div class="stat__label">Messages</div>
+                </div>
+
+                <div class="stat__card">
+                    <div class="stat__icon">
+                        <i class="ri-user-add-line"></i>
+                    </div>
+                    <div class="stat__value" id="totalSubscribers">0</div>
+                    <div class="stat__label">Newsletter Subscribers</div>
+                </div>
+
+                <div class="stat__card">
+                    <div class="stat__icon">
+                        <i class="ri-money-dollar-circle-line"></i>
+                    </div>
+                    <div class="stat__value" id="totalRevenue">$0</div>
+                    <div class="stat__label">Total Revenue</div>
+                </div>
+            </div>
+
+            <!-- Main Sections -->
+            <div class="dashboard__sections">
+                <!-- Recent Bookings -->
+                <div class="section__card">
+                    <div class="section__title">
+                        <i class="ri-calendar-check-line"></i>
+                        Recent Bookings
+                    </div>
+                    <div class="tabs">
+                        <button class="tab active" data-tab="bookings-tab">Bookings</button>
+                        <button class="tab" data-tab="destinations-tab">By Destination</button>
+                    </div>
+                    <div id="bookings-tab" class="tab-content active">
+                        <div id="recentBookings" class="activity__list">
+                            <div class="empty__state">
+                                <i class="ri-inbox-line"></i>
+                                <p>No bookings yet</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="destinations-tab" class="tab-content">
+                        <div id="destinationList" class="destination__distribution">
+                            <div class="empty__state">
+                                <i class="ri-map-line"></i>
+                                <p>No destination data</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Messages -->
+                <div class="section__card">
+                    <div class="section__title">
+                        <i class="ri-mail-check-line"></i>
+                        Recent Messages
+                    </div>
+                    <div id="recentMessages" class="activity__list">
+                        <div class="empty__state">
+                            <i class="ri-mail-line"></i>
+                            <p>No messages yet</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Subscribers -->
+                <div class="section__card">
+                    <div class="section__title">
+                        <i class="ri-mail-star-line"></i>
+                        Recent Subscribers
+                    </div>
+                    <div id="recentSubscribers" class="activity__list">
+                        <div class="empty__state">
+                            <i class="ri-user-add-line"></i>
+                            <p>No subscribers yet</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div style="text-align: center; margin: 2rem 0;">
+                <div class="action__buttons" style="justify-content: center;">
+                    <button class="btn-small" onclick="exportData()">
+                        <i class="ri-download-2-line"></i> Export Data
+                    </button>
+                    <button class="btn-small" onclick="printDashboard()">
+                        <i class="ri-printer-line"></i> Print Report
+                    </button>
+                    <button class="btn-small btn-danger" onclick="clearAllData()">
+                        <i class="ri-delete-bin-line"></i> Clear All
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer section">
+        <div class="footer__container container grid">
+            <div class="footer__content grid">
+                <div class="footer__data">
+                    <h3 class="footer__title">Travel</h3>
+                    <p class="footer__description">Your complete travel booking companion.</p>
+                </div>
+            </div>
+            <div class="footer__rights">
+                <p class="footer__copy">&#169; 2024 Travel Website. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Dark theme
+        const themeButton = document.getElementById('theme-button');
+        const darkTheme = 'dark-theme';
+        const iconTheme = 'ri-sun-line';
+
+        const selectedTheme = localStorage.getItem('selected-theme');
+        const selectedIcon = localStorage.getItem('selected-icon');
+
+        const getCurrentTheme = () => document.body.classList.contains(darkTheme) ? 'dark' : 'light';
+        const getCurrentIcon = () => themeButton.classList.contains(iconTheme) ? 'ri-moon-line' : 'ri-sun-line';
+
+        if (selectedTheme) {
+            document.body.classList[selectedTheme === 'dark' ? 'add' : 'remove'](darkTheme);
+            themeButton.classList[selectedIcon === 'ri-moon-line' ? 'add' : 'remove'](iconTheme);
+        }
+
+        themeButton.addEventListener('click', () => {
+            document.body.classList.toggle(darkTheme);
+            themeButton.classList.toggle(iconTheme);
+            localStorage.setItem('selected-theme', getCurrentTheme());
+            localStorage.setItem('selected-icon', getCurrentIcon());
+        });
+
+        // Menu functionality
+        const navMenu = document.getElementById('nav-menu');
+        const navToggle = document.getElementById('nav-toggle');
+        const navClose = document.getElementById('nav-close');
+
+        if (navToggle) {
+            navToggle.addEventListener('click', () => navMenu.classList.add('show-menu'));
+        }
+        if (navClose) {
+            navClose.addEventListener('click', () => navMenu.classList.remove('show-menu'));
+        }
+
+        // Load dashboard data
+        function loadDashboard() {
+            const bookings = JSON.parse(localStorage.getItem('bookings')) || [];
+            const messages = JSON.parse(localStorage.getItem('contactMessages')) || [];
+            const subscribers = JSON.parse(localStorage.getItem('subscribers')) || [];
+
+            // Update statistics
+            document.getElementById('totalBookings').textContent = bookings.length;
+            document.getElementById('totalMessages').textContent = messages.length;
+            document.getElementById('totalSubscribers').textContent = subscribers.length;
+
+            // Calculate revenue
+            const totalRevenue = bookings.reduce((sum, b) => sum + parseInt(b.price), 0);
+            document.getElementById('totalRevenue').textContent = `$${totalRevenue.toLocaleString()}`;
+
+            // Recent bookings
+            const recentBookings = document.getElementById('recentBookings');
+            if (bookings.length === 0) {
+                recentBookings.innerHTML = '<div class="empty__state"><i class="ri-inbox-line"></i><p>No bookings</p></div>';
+            } else {
+                recentBookings.innerHTML = bookings.slice(-5).reverse().map(b => `
+                    <div class="activity__item">
+                        <strong>${b.destination}</strong>
+                        <p>${b.fullName} • $${b.price}</p>
+                        <span class="time">${b.bookingDate}</span>
+                    </div>
+                `).join('');
+            }
+
+            // Destination distribution
+            const destinationList = document.getElementById('destinationList');
+            if (bookings.length === 0) {
+                destinationList.innerHTML = '<div class="empty__state"><i class="ri-map-line"></i><p>No data</p></div>';
+            } else {
+                const destinations = {};
+                bookings.forEach(b => {
+                    destinations[b.destination] = (destinations[b.destination] || 0) + 1;
+                });
+
+                const maxBookings = Math.max(...Object.values(destinations));
+                destinationList.innerHTML = Object.entries(destinations).map(([dest, count]) => `
+                    <div class="destination__item">
+                        <span>${dest}</span>
+                        <span>${count}</span>
+                    </div>
+                    <div class="progress__bar">
+                        <div class="progress__fill" style="width: ${(count / maxBookings) * 100}%"></div>
+                    </div>
+                `).join('');
+            }
+
+            // Recent messages
+            const recentMessages = document.getElementById('recentMessages');
+            if (messages.length === 0) {
+                recentMessages.innerHTML = '<div class="empty__state"><i class="ri-mail-line"></i><p>No messages</p></div>';
+            } else {
+                recentMessages.innerHTML = messages.slice(-5).reverse().map(m => `
+                    <div class="activity__item">
+                        <strong>${m.name}</strong>
+                        <p>${m.message.substring(0, 50)}...</p>
+                        <span class="time">${m.date}</span>
+                    </div>
+                `).join('');
+            }
+
+            // Recent subscribers
+            const recentSubscribers = document.getElementById('recentSubscribers');
+            if (subscribers.length === 0) {
+                recentSubscribers.innerHTML = '<div class="empty__state"><i class="ri-user-add-line"></i><p>No subscribers</p></div>';
+            } else {
+                recentSubscribers.innerHTML = subscribers.slice(-5).reverse().map(s => `
+                    <div class="activity__item">
+                        <strong>${s.email}</strong>
+                        <span class="time">${s.subscriptionDate}</span>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function exportData() {
+            const data = {
+                bookings: JSON.parse(localStorage.getItem('bookings')) || [],
+                messages: JSON.parse(localStorage.getItem('contactMessages')) || [],
+                subscribers: JSON.parse(localStorage.getItem('subscribers')) || [],
+                exportDate: new Date().toLocaleString()
+            };
+
+            const dataStr = JSON.stringify(data, null, 2);
+            const blob = new Blob([dataStr], {type: 'application/json'});
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `travel-data-${Date.now()}.json`;
+            link.click();
+        }
+
+        function printDashboard() {
+            window.print();
+        }
+
+        function clearAllData() {
+            if (confirm('This will delete ALL data. Are you sure?')) {
+                if (confirm('Are you REALLY sure? This cannot be undone!')) {
+                    localStorage.clear();
+                    loadDashboard();
+                    alert('All data cleared!');
+                }
+            }
+        }
+
+        // Tab switching
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(tc => tc.classList.remove('active'));
+                
+                this.classList.add('active');
+                document.getElementById(this.dataset.tab).classList.add('active');
+            });
+        });
+
+        // Load on page load
+        loadDashboard();
+    </script>
+</body>
+</html>
